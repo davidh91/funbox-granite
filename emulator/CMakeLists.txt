@@ -77,6 +77,21 @@ target_link_libraries(fb_stub PUBLIC Threads::Threads)
 
 # ------------------------------------------------------------------ effects
 
+# clang-cl: the q library (q/detail/fast_math.hpp) defines operators on __m128 when
+# _MSC_VER is set. For MSVC, __m128 is a struct; for clang-cl it is a built-in vector
+# type, and these operators are invalid. Effects that use q get a patched copy of the
+# header (in an include folder before q's own), which uses the clang/GCC code path.
+set(FB_QFIX_DIR "")
+set(fb_fast_math ${FB_REPO_DIR}/q/q_lib/include/q/detail/fast_math.hpp)
+if(MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND EXISTS ${fb_fast_math})
+    file(READ ${fb_fast_math} fb_fm)
+    string(REPLACE "#if _MSC_VER && !__INTEL_COMPILER"
+                   "#if _MSC_VER && !__INTEL_COMPILER && !__clang__" fb_fm "${fb_fm}")
+    set(FB_QFIX_DIR ${CMAKE_BINARY_DIR}/qfix)
+    file(WRITE ${FB_QFIX_DIR}/q/detail/fast_math.hpp "${fb_fm}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${fb_fast_math})
+endif()
+
 # fb_add_effect(<Name> MAIN <dir/main.cpp> [SOURCES ...] [INCLUDES ...] [DEFINES ...]
 #               [CXX_STD 17|20] [LGPL])
 # Paths of MAIN and SOURCES are relative to software/, INCLUDES relative to the repo.
@@ -119,6 +134,9 @@ function(fb_add_effect NAME)
         list(APPEND includes ${FB_REPO_DIR}/${inc})
     endforeach()
     target_include_directories(${target} PRIVATE ${includes})
+    if(FB_QFIX_DIR AND "q/q_lib/include" IN_LIST FX_INCLUDES)
+        target_include_directories(${target} BEFORE PRIVATE ${FB_QFIX_DIR})
+    endif()
     target_compile_definitions(${target} PRIVATE FB_EFFECT_NAME="${NAME}" ${FX_DEFINES})
     target_compile_options(${target} PRIVATE ${FB_NO_WARNINGS})
 
