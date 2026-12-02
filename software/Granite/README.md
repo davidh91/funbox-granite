@@ -21,12 +21,44 @@ Granite is a granular delay, inspired by granular / glitch delay pedals such as 
 | Dip Switch 4 | Dark | 2.5 kHz low-pass on the wet signal. |
 | FS 1 | Bypass |  |
 | FS 2 | Freeze | Stops the recording. The grains continue to play the last 4 seconds; play on top of it. Feedback has no effect in freeze. |
-| LED 1 | Effect on |  |
+| LED 1 | Effect on | With MIDI clock: goes off for a moment on each beat |
 | LED 2 | Freeze / grain | On in freeze. Otherwise flashes for each new grain (looks constantly on at high density). |
 | Audio In 1 | Mono | Ignores Right channel input |
 | Audio Out 1 | Stereo | |
+| MIDI In | Clock and CC | See MIDI below |
 
 Grains are started by a clock (Density + Spray), not by the input level. Grains also play when you do not play.
+
+## MIDI
+
+Granite receives MIDI on all channels.
+
+### Clock sync
+
+When Granite receives MIDI clock, the Time and Density knobs snap to note values (like the Chase Bliss MOOD MKII). When the clock stops for 0.5 s, the knobs go back to free mode. Size, Pitch, Mix and Feedback stay free.
+
+| Knob | Note values in sync (counterclockwise → clockwise) |
+| --- | --- |
+| Ctrl 2 Time | 1/16, 1/8T, 1/8, 1/4T, 1/8., 1/4, 1/4., 1/2, 1/1. A value longer than 2 s is halved until it fits. |
+| Ctrl 4 Density | One grain per 1/1, 1/2, 1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32, 1/64. Max 40 grains/s: a faster value is doubled. |
+
+- With Spray Off, the grains start exactly on the grid. Granite aligns the grid on each beat. With Spray Small or Large, the random timing stays.
+- MIDI Start makes the next beat the first beat of a bar. The 1/2 and 1/1 densities align on that beat.
+- A tempo change does not click: a new Time only affects new grains.
+- CC 104 below 64 makes Granite ignore the clock.
+
+### CC
+
+The CC numbers are the same as in Devinera.
+
+| CC | Function |
+| --- | --- |
+| 20 – 25 | Ctrl 1 – 6: Mix, Time, Size, Density, Pitch, Feedback |
+| 102 | Freeze (64 – 127 = on) |
+| 103 | Effect on (64 – 127 = on, 0 – 63 = bypass) |
+| 104 | Clock sync (64 – 127 = follow the clock, default; 0 – 63 = ignore) |
+
+The last change wins. A CC replaces the knob value. When you move the knob more than 2%, the knob takes control again.
 
 ## How it works
 
@@ -47,6 +79,7 @@ Grains are started by a clock (Density + Spray), not by the input level. Grains 
 | 5. Wet level | No makeup gain: full wet quieter than full dry | +4 dB makeup gain + soft clip (+6 dB was also tried) | Grain windows and gaps lower the average level |
 | 6. Max grains | 16 | 24 | Max density × max size needs 20 grains; with 16, grains were skipped and the top of K4 did nothing. Expected worst case load about 55%. |
 | 7. Density range | 1 – 40 grains/s | Unchanged | Higher only helps very small grains; 40/s is fine |
+| 8. MIDI | No MIDI/sync | MIDI clock syncs Time and Density to note values; CC 20 – 25 for the knobs, CC 102 – 104 for freeze, bypass, clock sync | Like the MOOD MKII (knobs snap to note values) and the Particle 2 (clock syncs time and density). Size stays free. Host test: grid exactly on the beat at 1/4, 1/16, 1/8T, 1/64; tempo change 120 → 90 BPM follows; clock loss → free after 0.5 s. |
 
 ## Hum (block size)
 
@@ -56,4 +89,4 @@ The Funbox v3 with a Daisy Seed picks up digital noise at the audio callback rat
 
 Granite runs in Flash memory on the Daisy Seed. Build with ```make``` after installing the Daisy Toolchain (```make clean && make``` forces a full rebuild). Flash ```build/granite.bin``` with the Electrosmith Web Programmer.
 
-Build with ```make LOAD_DEBUG=1``` to print the CPU load once per second over USB serial. Read it with ```screen /dev/tty.usbmodem* 115200``` (exit: Ctrl+A, K, Y).
+Build with ```make LOAD_DEBUG=1``` to print the CPU load, the clock state and the BPM once per second over USB serial. Read it with ```screen /dev/tty.usbmodem* 115200``` (exit: Ctrl+A, K, Y).
