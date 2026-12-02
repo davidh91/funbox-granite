@@ -6,12 +6,16 @@ on:
       - "emulator/**"
       - "software/**"
       - "include/**"
+      - "libDaisy"
+      - "DaisySP"
       - ".github/workflows/emulator.yml"
   pull_request:
     paths:
       - "emulator/**"
       - "software/**"
       - "include/**"
+      - "libDaisy"
+      - "DaisySP"
       - ".github/workflows/emulator.yml"
   workflow_dispatch:
 
