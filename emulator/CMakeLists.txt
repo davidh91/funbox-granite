@@ -48,6 +48,13 @@ target_compile_options(DaisySP_LGPL PRIVATE ${FB_NO_WARNINGS})
 target_include_directories(DaisySP_LGPL PRIVATE
     ${FB_REPO_DIR}/DaisySP/Source ${FB_REPO_DIR}/DaisySP/Source/Utility)
 target_link_libraries(DaisySP_LGPL PUBLIC DaisySP)
+# DaisySP-LGPL (allpass.h) uses size_t without <cstddef>; newer toolchains do not
+# provide it through other headers
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    target_compile_options(DaisySP_LGPL PRIVATE /FIstddef.h)
+else()
+    target_compile_options(DaisySP_LGPL PRIVATE -include stddef.h)
+endif()
 
 # ------------------------------------------------------------------ stub libDaisy
 
