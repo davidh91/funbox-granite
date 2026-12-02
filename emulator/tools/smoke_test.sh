@@ -8,7 +8,11 @@ OUT=$(mktemp -d)
 FBRENDER="$BUILD/fbrender"
 [ -x "$FBRENDER" ] || FBRENDER="$BUILD/fbrender.exe"
 
+KNOWN_FILE="$(dirname "$0")/known_failures.txt"
+known_reason() { [ -f "$KNOWN_FILE" ] && grep -v '^#' "$KNOWN_FILE" | awk -v n="$1" '$1==n {$1=""; print substr($0,2)}'; }
+
 fail=0
+known=0
 count=0
 for fx in "$BUILD"/effects/*.fbfx; do
     name=$(basename "$fx" .fbfx)
@@ -19,14 +23,20 @@ for fx in "$BUILD"/effects/*.fbfx; do
         --tap fs1@0.1 --note 45@0.2:1 --note 57@1.5:1 --check 2>&1)
     code=$?
     summary=$(echo "$log" | grep -o 'peak.*' | tail -1)
+    reason=$(known_reason "$name")
     if [ $code -ne 0 ] || ! echo "$summary" | grep -q 'stopped 1'; then
-        echo "FAIL $name (exit $code)"
-        echo "$log" | sed 's/^/    /'
-        fail=$((fail + 1))
+        if [ -n "$reason" ]; then
+            echo "KNOWN $name (exit $code): $reason"
+            known=$((known + 1))
+        else
+            echo "FAIL $name (exit $code)"
+            echo "$log" | sed 's/^/    /'
+            fail=$((fail + 1))
+        fi
     else
-        echo "ok   $name  $summary"
+        echo "ok   $name  $summary${reason:+  (listed as known failure, but passes)}"
     fi
 done
 rm -rf "$OUT"
-echo "$count effects, $fail failed"
+echo "$count effects, $fail failed, $known known failures"
 [ $count -gt 0 ] && [ $fail -eq 0 ]

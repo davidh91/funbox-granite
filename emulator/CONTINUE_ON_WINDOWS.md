@@ -77,7 +77,7 @@ Do these in order. Write down the results (or give them to Claude).
    ```
    bash emulator/tools/smoke_test.sh emulator/build
    ```
-   Expected: `16 effects, 0 failed` (without Multi and SimpleDelay).
+   Expected: `16 effects, 0 failed, 1 known failures` (without Multi and SimpleDelay). The known failure is Saturn (see section 7).
 2. **Standalone app:** start `FunBox Emulator.exe`. Select your audio interface under **Options → Audio/MIDI Settings**. Select Granite. Play the guitar, turn the knobs, click FS 1 (bypass). LED 1 must go on.
 3. **File input:** drop a WAV file on the window. It must play in a loop through the effect.
 4. **Ableton:**
@@ -98,6 +98,7 @@ Do these in order. Write down the results (or give them to Claude).
 | q library (Uranus): invalid operators on `__m128` | With clang-cl, a patched copy of `q/detail/fast_math.hpp` is used (generated in the build folder). |
 | 8 effects did not stop, 4 FFT effects crashed on stop | Undefined behaviour: the renamed `main()` fell off its end. `fb_main_loop_tick()` now throws on a stop. |
 | Mac: `unknown type name 'size_t'` in DaisySP-LGPL `allpass.h` | The build includes `stddef.h` for DaisySP-LGPL. |
+| Saturn crashes on Windows | A bug in Saturn (see section 7). Listed as a known failure in the smoke test. |
 
 The result of the newest CI run is under **GitHub → Actions → FunBox emulator**. The Windows artifact (VST3, standalone, effects) can be downloaded there.
 
@@ -108,8 +109,9 @@ The result of the newest CI run is under **GitHub → Actions → FunBox emulato
 3. **Granite Size** up to 1 s (now 500 ms), like Mutable Instruments Clouds. Needs a CPU test on the pedal.
 4. **Port Granite MIDI to Multi** (`software/Multi/granite_fx.h` + MIDI in `multi.cpp`).
 5. **Emulator tier 2 effects:** Earth (q, gcem, infra), Mercury (RTNeural + Eigen), Mars (RTNeural, PersistentStorage), Jupiter and Neptune (CloudSeed), MidiKeys (`-I software/Mars`).
-6. **NoiseFilterFFT** gives NaN on exactly silent input (0/0 in `sqrt(energy_subtracted/energy)`). This is a bug in the effect, not in the emulator.
-7. Granite MIDI is not yet tested on the pedal (see the test steps in `software/Granite/README.md`).
+6. **Saturn bug (crashes on Windows):** in mono mode, `software/Saturn/saturn.cpp:729` uses `i < delay_array_size / 2 - 1`. For bin 174 it reads `delay_array_real2[-1]`, outside the array (found with AddressSanitizer). On the Daisy and the Mac this only corrupts the sound a little; on Windows it crashes. The fix is `i < delay_array_size / 2`. It is GuitarML code, so it is not changed yet. The smoke test lists it in `emulator/tools/known_failures.txt`. Remove that line after the fix.
+7. **NoiseFilterFFT** gives NaN on exactly silent input (0/0 in `sqrt(energy_subtracted/energy)`). This is a bug in the effect, not in the emulator.
+8. Granite MIDI is not yet tested on the pedal (see the test steps in `software/Granite/README.md`).
 
 ## 8. Context for a new Claude Code session
 
