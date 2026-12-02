@@ -22,7 +22,7 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            configure: cmake -S emulator -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL
+            configure: cmake -S emulator -B build -A x64 -T ClangCL
             build: cmake --build build --config Release --parallel
           - os: macos-latest
             configure: cmake -S emulator -B build -DCMAKE_BUILD_TYPE=Release

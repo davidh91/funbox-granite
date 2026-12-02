@@ -1,7 +1,7 @@
 # FunBox emulator: run FunBox effects (software/<Effect>) unchanged on a computer.
 #
 #   Mac:      cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
-#   Windows:  cmake -B build -G "Visual Studio 17 2022" -T ClangCL
+#   Windows:  cmake -B build -A x64 -T ClangCL   (Visual Studio 2022 or newer)
 #             cmake --build build --config Release
 #
 # Output: build/effects/<Effect>.fbfx (one library per effect), fbrender (CLI).
@@ -35,7 +35,7 @@ endif()
 
 if(MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     message(WARNING "The effects use GCC syntax (asm volatile, __attribute__). "
-                    "Use clang-cl: cmake -G \"Visual Studio 17 2022\" -T ClangCL")
+                    "Use clang-cl: cmake -A x64 -T ClangCL")
 endif()
 
 # ------------------------------------------------------------------ DaisySP

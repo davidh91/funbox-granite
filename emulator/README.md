@@ -21,7 +21,7 @@ The emulator runs the FunBox effects in `software/` on a computer, without the p
 ## Setup on Windows
 
 1. Install these programs:
-   - **Visual Studio 2022 Community.** In the installer, select the workload **Desktop development with C++**. Under **Individual components**, also select **C++ Clang tools for Windows** (clang-cl). The effects use GCC syntax (for example `asm volatile`), which only clang-cl can compile on Windows.
+   - **Visual Studio 2022 or newer (Community).** In the installer, select the workload **Desktop development with C++**. Under **Individual components**, also select **C++ Clang tools for Windows** (clang-cl). The effects use GCC syntax (for example `asm volatile`), which only clang-cl can compile on Windows.
    - **CMake** 3.25 or later (https://cmake.org/download, select "Add CMake to the PATH").
    - **Git** (https://git-scm.com).
 2. Get the code with the submodules:
@@ -32,9 +32,10 @@ The emulator runs the FunBox effects in `software/` on a computer, without the p
    If you already have a clone: `git submodule update --init --recursive`.
 3. Configure and build (the first build downloads JUCE and takes some minutes):
    ```
-   cmake -S emulator -B emulator/build -G "Visual Studio 17 2022" -A x64 -T ClangCL
+   cmake -S emulator -B emulator/build -A x64 -T ClangCL
    cmake --build emulator/build --config Release
    ```
+   CMake uses the newest installed Visual Studio. `-T ClangCL` selects clang-cl.
 4. The results:
    - `emulator\build\FunBoxEmulator_artefacts\Release\VST3\FunBox Emulator.vst3` (plugin)
    - `emulator\build\FunBoxEmulator_artefacts\Release\Standalone\FunBox Emulator.exe` (app)
