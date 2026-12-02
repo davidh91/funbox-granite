@@ -345,17 +345,23 @@ extern "C" FB_EXPORT const FbEffectApi* fb_effect_api(void)
 
 bool fb_main_loop_tick()
 {
+    // On a stop, leave main() with an exception, never by the end of the loop:
+    // the renamed main() (int fb_effect_main) usually has no return statement after
+    // its while(1), so falling off its end is undefined behaviour (clang-cl turns it
+    // into an endless loop or a crash).
     Runtime& r = R();
     r.loop_count++;
     if(r.stop)
-        return false;
+        throw FirmwareExit();
     if(!r.handshake)
     {
         // Do not use a full CPU core for a busy loop; wake up at once for MIDI
         std::unique_lock<std::mutex> lock(r.wake_mutex);
         r.wake.wait_for(lock, std::chrono::microseconds(100));
     }
-    return !r.stop;
+    if(r.stop)
+        throw FirmwareExit();
+    return true;
 }
 
 // ------------------------------------------------------------------ fbrt

@@ -44,7 +44,8 @@ void     FlashWrite(uint32_t address, uint32_t size, const uint8_t* data);
 } // namespace fbrt
 
 // The main-loop hook: the build replaces the first while(1) in main() by
-// while(fb_main_loop_tick()).
+// while(fb_main_loop_tick()). It always returns true; on a stop it throws, so
+// the renamed main() never falls off its end.
 bool fb_main_loop_tick();
 
 // The effect's main(), renamed by the build
