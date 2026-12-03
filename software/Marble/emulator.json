@@ -1,0 +1,14 @@
+{
+  "knobs": ["Mix", "Decay", "Clock", "Drive", "Envelope", "Mod"],
+  "knob_values": {
+    "3": ["13k", "14k", "16k", "17k", "18k", "20k", "21k", "23k", "24k", "26k", "27k", "29k", "30k",
+          "31k", "33k", "34k", "36k", "37k", "39k", "40k", "42k", "43k", "44k", "46k", "47k"]
+  },
+  "switches": [
+    ["Reverb", "Metal", "Hall", "Grain"],
+    ["Mod", "AM", "AM+FM", "FM"],
+    ["Noise", "Dark", "Off", "Bright"]
+  ],
+  "dips": ["Trails", "Dark", "Texture", "Exp > Clock"],
+  "footswitches": ["Bypass", "Freeze"]
+}

@@ -7,6 +7,7 @@ fb_add_effect(Granite  MAIN Granite/granite.cpp   CXX_STD 20)
 fb_add_effect(Multi    MAIN Multi/multi.cpp       CXX_STD 20)
 fb_add_effect(Devinera MAIN Devinera/devinera.cpp CXX_STD 20 LGPL)
 fb_add_effect(Syrius   MAIN Syrius/syrius.cpp     CXX_STD 20)
+fb_add_effect(Marble   MAIN Marble/marble.cpp     CXX_STD 20)
 
 # GuitarML effects
 fb_add_effect(Balnea  MAIN Balnea/balnea.cpp   SOURCES Balnea/tape_modulator.cpp CXX_STD 20 LGPL)
