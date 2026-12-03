@@ -102,6 +102,14 @@ Without labels, the knobs are called Ctrl 1–6. Put an `emulator.json` file in 
 
 Each switch is: the name, then the labels for left, center and right.
 
+Optional: `knob_values` shows a value under a knob, for knobs that select a step (for example a note value). The key is the knob number (1–6). The knob range is divided into equal zones, one zone for each name. The window shows the name of the zone, under the knob and in the popup when you turn the knob. Example (`software/Bluestone/emulator.json`):
+
+```json
+"knob_values": {
+  "2": ["1/32", "1/16", "1/8", "1/4", "1/4.", "1/2", "1 bar"]
+}
+```
+
 ## fbrender: offline test from the command line
 
 `fbrender` runs an effect without a GUI: WAV in, WAV out. It is fast (6 seconds of Granite take less than one second) and gives the same result every time.

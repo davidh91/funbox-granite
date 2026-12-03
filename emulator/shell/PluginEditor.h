@@ -73,6 +73,8 @@ class PedalView : public juce::Component
     PedalLookAndFeel lnf_;
     juce::Slider     knobs_[6];
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> knob_att_[6];
+    std::function<juce::String(double)> knob_text_[6];
+    juce::String knobValueText(int k) const;
     std::unique_ptr<Toggle3>    toggles_[3];
     std::unique_ptr<DipSwitch>  dips_[4];
     std::unique_ptr<Footswitch> fs_[2];
