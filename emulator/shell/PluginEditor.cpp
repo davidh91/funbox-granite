@@ -182,6 +182,11 @@ PedalView::PedalView(FunBoxProcessor& p) : proc_(p)
         addAndMakeVisible(s);
         knob_att_[k] = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
             proc_.params, "knob" + juce::String(k + 1), s);
+        knob_text_[k]   = s.textFromValueFunction;
+        s.onValueChange = [this, k] {
+            if(!labels_.knob_values[k].isEmpty())
+                repaint();
+        };
     }
     for(int t = 0; t < 3; t++)
     {
@@ -212,8 +217,25 @@ void PedalView::setLabels(const EffectLabels& labels)
     for(int t = 0; t < 3; t++)
         toggles_[t]->positions = labels_.switch_positions[t];
     for(int k = 0; k < 6; k++)
+    {
         knobs_[k].setTooltip(labels_.knobs[k]);
+        if(labels_.knob_values[k].isEmpty())
+            knobs_[k].textFromValueFunction = knob_text_[k];
+        else
+            knobs_[k].textFromValueFunction = [this, k](double) { return knobValueText(k); };
+    }
     repaint();
+}
+
+// Name of the knob's zone; the effect divides the knob into equal zones.
+juce::String PedalView::knobValueText(int k) const
+{
+    auto& vals = labels_.knob_values[k];
+    if(vals.isEmpty())
+        return {};
+    int n = vals.size();
+    int z = juce::jlimit(0, n - 1, (int)(knobs_[k].getValue() * n));
+    return vals[z];
 }
 
 void PedalView::setEffectName(const juce::String& name)
@@ -291,6 +313,13 @@ void PedalView::paint(juce::Graphics& g)
         auto c = at(kColX[k % 3], kKnobY[k / 3]);
         g.drawFittedText(labels_.knobs[k], juce::Rectangle<int>(90, 16).withCentre(c.translated(0, 42).toInt()),
                          juce::Justification::centred, 1);
+        if(auto v = knobValueText(k); v.isNotEmpty())
+        {
+            g.setColour(kAccent);
+            g.drawFittedText(v, juce::Rectangle<int>(90, 14).withCentre(c.translated(0, 54).toInt()),
+                             juce::Justification::centred, 1);
+            g.setColour(kInk);
+        }
     }
     g.setFont(juce::FontOptions(11.f, juce::Font::bold));
     for(int t = 0; t < 3; t++)

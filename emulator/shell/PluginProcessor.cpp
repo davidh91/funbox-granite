@@ -286,6 +286,10 @@ EffectLabels FunBoxProcessor::labels() const
     strings(v["knobs"], lb.knobs);
     strings(v["dips"], lb.dips);
     strings(v["footswitches"], lb.footswitches);
+    for(int k = 0; k < 6; k++)
+        if(auto* arr = v["knob_values"].getProperty(juce::String(k + 1), {}).getArray())
+            for(auto& s : *arr)
+                lb.knob_values[k].add(s.toString());
     if(auto* sw = v["switches"].getArray())
         for(int s = 0; s < sw->size() && s < 3; s++)
             if(auto* one = (*sw)[s].getArray(); one != nullptr && one->size() >= 4)

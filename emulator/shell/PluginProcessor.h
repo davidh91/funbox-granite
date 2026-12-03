@@ -16,6 +16,7 @@ struct EffectLabels
     juce::StringArray switch_positions[3]{{"L", "C", "R"}, {"L", "C", "R"}, {"L", "C", "R"}};
     juce::StringArray dips{"", "", "", ""};
     juce::StringArray footswitches{"FS 1", "FS 2"};
+    juce::StringArray knob_values[6]; // optional: one name per equal zone of the knob
 };
 
 class FunBoxProcessor : public juce::AudioProcessor,
