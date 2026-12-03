@@ -8,14 +8,12 @@ This file tells you how to continue the work on the Windows laptop. It also give
 
 | Branch | Where | Content |
 | --- | --- | --- |
-| `emulator` | GitHub (`mine`) | The FunBox emulator (JUCE plugin + standalone + `fbrender`), CI workflow, libDaisy recorded at v9.0.0, `software/Granite/emulator.json`. |
-| `granite-midi` | **Only on the Mac** (not pushed) | Granite MIDI clock sync + MIDI CC, README MIDI section, `granite-card.pdf`. |
+| `emulator` | GitHub (`mine`) | The FunBox emulator (JUCE plugin + standalone + `fbrender`), CI workflow, libDaisy recorded at v9.0.0, `software/Granite/emulator.json`, and **Granite with MIDI clock + CC** (branch `granite-midi` merged on 2026-12-03). |
+| `granite-midi` | Only on the Mac, but merged into `emulator` | Granite MIDI clock sync + MIDI CC, README MIDI section, `granite-card.pdf`. |
 | `multi` | **Only on the Mac** (not pushed) | Multi: Granite + Drive + Octave in one firmware. |
 | `main` | GitHub | Up to "Add Devinera polyphonic synth". |
 
-To work on Granite MIDI or Multi on the laptop, first push these branches from the Mac (`git push -u mine granite-midi multi`).
-
-The `emulator` branch has the **old** Granite (from `main`, without MIDI) and no Multi. To use the newest Granite and Multi in the emulator, merge them into the emulator branch: `git merge granite-midi multi`.
+The `emulator` branch has the **newest Granite** (with MIDI clock and CCs), but no Multi. To work on Multi on the laptop, first push the `multi` branch from the Mac (`git push -u mine multi`), then merge it into `emulator`.
 
 ### What works
 
@@ -84,7 +82,7 @@ Do these in order. Write down the results (or give them to Claude).
    - Set the sample rate to 48 kHz.
    - Settings → Plug-Ins → **Use VST3 Plug-In Custom Folder** → select `emulator\build\FunBoxEmulator_artefacts\Release\VST3` → **Rescan**.
    - Put **FunBox Emulator** on an audio track. Set MIDI clock to **Host transport** and press Play. The window must show "Sending clock: … BPM".
-   - With the granite-midi version (after the merge): Time just past 1 o'clock (1/4), Density just past 1 o'clock (1/16), Spray off. The grains must follow the Live metronome, and LED 1 must blink on the beat.
+   - Granite: Time just past 1 o'clock (1/4), Density just past 1 o'clock (1/16), Spray off. The grains must follow the Live metronome, and LED 1 must blink on the beat.
    - Automate a knob in Ableton. The knob in the window must follow.
 5. **Hot reload:** keep Ableton playing. Change something small in `software/Granite/granite.cpp` (for example the makeup gain `kWetMakeup`) and save. The console must show the build and "build OK", and the sound must change without a restart.
 6. **Build error:** add an error on purpose and save. The console must show the compiler error, and the old version must continue to play. Undo the error.
@@ -104,7 +102,7 @@ The result of the newest CI run is under **GitHub → Actions → FunBox emulato
 
 ## 7. Open points and next steps
 
-1. **Merge** `granite-midi` and `multi` into `emulator` (or into `main`), so CI builds the newest Granite and Multi.
+1. **Merge** `multi` into `emulator`, so CI builds Multi too. Later: merge `emulator` into `main`.
 2. **Granite sync knobs:** at noon, Time selects 1/8. (dotted) and Density 1/16T (triplet). This sounds like swing. Proposal: put 1/4 at noon for Time (1/16, 1/8, 1/4T, 1/8., **1/4**, 1/4., 1/2, 1/2., 1/1) and 1/16 at noon for Density. Optional: show the selected note value in the debug output.
 3. **Granite Size** up to 1 s (now 500 ms), like Mutable Instruments Clouds. Needs a CPU test on the pedal.
 4. **Port Granite MIDI to Multi** (`software/Multi/granite_fx.h` + MIDI in `multi.cpp`).
