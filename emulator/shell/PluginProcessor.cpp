@@ -8,11 +8,73 @@
 #define FB_CMAKE_COMMAND "cmake"
 #endif
 
+// ------------------------------------------------------------------ parameters
+
+void PedalLabel::set(const juce::String& name, const juce::StringArray& values)
+{
+    const juce::SpinLock::ScopedLockType sl(lock_);
+    name_   = name;
+    values_ = values;
+}
+
+juce::String PedalLabel::clip(const juce::String& s, int max_len)
+{
+    return max_len > 0 ? s.substring(0, max_len) : s;
+}
+
+juce::String PedalLabel::labelName(const juce::String& fallback, int max_len) const
+{
+    const juce::SpinLock::ScopedLockType sl(lock_);
+    return clip(name_.isNotEmpty() ? name_ : fallback, max_len);
+}
+
+// The effect divides the control range into equal zones, like PedalView
+juce::String PedalLabel::zoneText(float normalised, int max_len) const
+{
+    const juce::SpinLock::ScopedLockType sl(lock_);
+    const int n = values_.size();
+    if(n == 0)
+        return {};
+    return clip(values_[juce::jlimit(0, n - 1, (int)(normalised * n))], max_len);
+}
+
+juce::String KnobParameter::getName(int max_len) const
+{
+    return labelName(AudioParameterFloat::getName(max_len), max_len);
+}
+
+juce::String KnobParameter::getText(float v, int max_len) const
+{
+    auto zone = zoneText(v, max_len);
+    return zone.isNotEmpty() ? zone : clip(juce::String(convertFrom0to1(v), 2), max_len);
+}
+
+juce::String SwitchParameter::getName(int max_len) const
+{
+    return labelName(AudioParameterChoice::getName(max_len), max_len);
+}
+
+juce::String SwitchParameter::getText(float v, int max_len) const
+{
+    auto zone = zoneText(v, max_len);
+    return zone.isNotEmpty() ? zone : clip(choices[juce::roundToInt(v * (choices.size() - 1))], max_len);
+}
+
+juce::String OnOffParameter::getName(int max_len) const
+{
+    return labelName(AudioParameterBool::getName(max_len), max_len);
+}
+
+juce::String OnOffParameter::getText(float v, int max_len) const
+{
+    return clip(v >= 0.5f ? "On" : "Off", max_len);
+}
+
 static juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     for(int k = 1; k <= 6; k++)
-        layout.add(std::make_unique<juce::AudioParameterFloat>(
+        layout.add(std::make_unique<KnobParameter>(
             juce::ParameterID{"knob" + juce::String(k), 1},
             "Ctrl " + juce::String(k),
             juce::NormalisableRange<float>(0.f, 1.f),
@@ -20,16 +82,16 @@ static juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{"exp", 1}, "Expression", juce::NormalisableRange<float>(0.f, 1.f), 0.f));
     for(int s = 1; s <= 3; s++)
-        layout.add(std::make_unique<juce::AudioParameterChoice>(
+        layout.add(std::make_unique<SwitchParameter>(
             juce::ParameterID{"sw" + juce::String(s), 1},
             "Switch " + juce::String(s),
             juce::StringArray{"Left", "Center", "Right"},
             1));
     for(int d = 1; d <= 4; d++)
-        layout.add(std::make_unique<juce::AudioParameterBool>(
+        layout.add(std::make_unique<OnOffParameter>(
             juce::ParameterID{"dip" + juce::String(d), 1}, "DIP " + juce::String(d), false));
     for(int f = 1; f <= 2; f++)
-        layout.add(std::make_unique<juce::AudioParameterBool>(
+        layout.add(std::make_unique<OnOffParameter>(
             juce::ParameterID{"fs" + juce::String(f), 1}, "Footswitch " + juce::String(f), false));
     return layout;
 }
@@ -70,14 +132,16 @@ void FunBoxProcessor::prepareToPlay(double sample_rate, int max_block)
     max_block_   = max_block;
     scratch_l_.assign(max_block, 0.f);
     scratch_r_.assign(max_block, 0.f);
-    // First start without a saved state: load the first effect
-    if(effect_name_.isEmpty())
-        juce::MessageManager::callAsync([this] {
-            if(effect_name_.isEmpty())
-            {
-                auto names = effectNames();
+    // First start without a saved state: load the first effect.
+    // Test hook: FB_EFFECT=<name> loads this effect, also over a saved state.
+    const char* forced = std::getenv("FB_EFFECT");
+    if(effect_name_.isEmpty() || forced != nullptr)
+        juce::MessageManager::callAsync([this, forced] {
+            auto names = effectNames();
+            if(forced != nullptr && names.contains(forced) && effect_name_ != forced)
+                loadEffect(forced);
+            else if(effect_name_.isEmpty() && !names.isEmpty())
                 loadEffect(names.contains("Granite") ? "Granite" : names[0]);
-            }
         });
     const juce::ScopedLock sl(fx_lock_);
     if(fx_)
@@ -262,19 +326,69 @@ void FunBoxProcessor::loadEffect(const juce::String& name)
     effect_name_     = name;
     loaded_lib_time_ = lib.getLastModificationTime();
     seen_source_time_ = {};
+    applyLabels();
     setLatencySamples(fx_->latencySamples(sample_rate_));
     status_ = name + " loaded (" + juce::String(fx_->effectRate() / 1000.f, 0) + " kHz, block "
               + juce::String(fx_->blockSize()) + ")";
     appendConsole("[shell] " + status_ + "\n");
 }
 
+// Source folder of an effect. An effect that is not in effects.txt (a library left
+// from a build of another branch) is looked for in software/ and software/Experiments/.
+juce::File FunBoxProcessor::sourceDir(const juce::String& name) const
+{
+    if(auto it = effect_sources_.find(name); it != effect_sources_.end())
+        return it->second;
+    for(auto& [n, dir] : effect_sources_)
+        for(auto d = dir; d.getParentDirectory() != d; d = d.getParentDirectory())
+            if(d.getFileName() == "software")
+            {
+                for(auto c : {d.getChildFile(name), d.getChildFile("Experiments").getChildFile(name)})
+                    if(c.isDirectory())
+                        return c;
+                return {};
+            }
+    return {};
+}
+
 EffectLabels FunBoxProcessor::labels() const
 {
+    const juce::ScopedLock sl(labels_lock_);
+    return labels_;
+}
+
+// Labels of the loaded effect, for the window and for the DAW
+void FunBoxProcessor::applyLabels()
+{
+    auto lb = readLabels(effect_name_);
+    {
+        const juce::ScopedLock sl(labels_lock_);
+        labels_ = lb;
+    }
+    for(int k = 0; k < 6; k++)
+        if(auto* p = dynamic_cast<KnobParameter*>(params.getParameter("knob" + juce::String(k + 1))))
+            p->set(lb.knobs[k], lb.knob_values[k]);
+    for(int s = 0; s < 3; s++)
+        if(auto* p = dynamic_cast<SwitchParameter*>(params.getParameter("sw" + juce::String(s + 1))))
+            p->set(lb.switch_names[s], lb.switch_positions[s]);
+    for(int d = 0; d < 4; d++)
+        if(auto* p = dynamic_cast<OnOffParameter*>(params.getParameter("dip" + juce::String(d + 1))))
+            p->set(lb.dips[d], {});
+    for(int f = 0; f < 2; f++)
+        if(auto* p = dynamic_cast<OnOffParameter*>(params.getParameter("fs" + juce::String(f + 1))))
+            p->set(lb.footswitches[f], {});
+    labels_version_++;
+    // Ask the DAW to read the names again (VST3: kParamTitlesChanged)
+    updateHostDisplay(ChangeDetails().withParameterInfoChanged(true));
+}
+
+EffectLabels FunBoxProcessor::readLabels(const juce::String& name) const
+{
     EffectLabels lb;
-    auto it = effect_sources_.find(effect_name_);
-    if(it == effect_sources_.end())
+    auto dir = sourceDir(name);
+    if(dir == juce::File())
         return lb;
-    auto json = it->second.getChildFile("emulator.json");
+    auto json = dir.getChildFile("emulator.json");
     if(!json.existsAsFile())
         return lb;
     auto v = juce::JSON::parse(json);

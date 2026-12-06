@@ -6,7 +6,7 @@
   },
   "switches": [
     ["Octave", "-12", "Off", "+12"],
-    ["Pattern", "10 Folded", "12 Big Beat", "11 Breakbeat"],
+    ["Pattern", "Folded", "Big Beat", "Break"],
     ["Rate", "1/8", "1/16", "1/32"]
   ],
   "dips": ["Mids filters", "Reverse", "Trails", "Hum notch"],

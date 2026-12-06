@@ -73,7 +73,6 @@ class PedalView : public juce::Component
     PedalLookAndFeel lnf_;
     juce::Slider     knobs_[6];
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> knob_att_[6];
-    std::function<juce::String(double)> knob_text_[6];
     juce::String knobValueText(int k) const;
     std::unique_ptr<Toggle3>    toggles_[3];
     std::unique_ptr<DipSwitch>  dips_[4];
@@ -123,6 +122,7 @@ class FunBoxEditor : public juce::AudioProcessorEditor,
     juce::TextEditor console_;
     int              console_version_ = -1;
     juce::String     shown_effect_;
+    int              shown_labels_ = -1;
     int              snapshot_ticks_ = 0;
     std::unique_ptr<juce::FileChooser> chooser_;
 

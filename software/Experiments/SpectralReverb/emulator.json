@@ -1,0 +1,9 @@
+{
+  "knobs": ["Decay", "Mix", "Damp", "Shimmer", "Shim tone", ""],
+  "switches": [
+    ["Shimmer", "Oct up", "Oct dn", "Both"],
+    ["Switch 2", "L", "C", "R"],
+    ["Switch 3", "L", "C", "R"]
+  ],
+  "footswitches": ["Bypass", "Freeze"]
+}

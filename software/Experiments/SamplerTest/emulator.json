@@ -1,0 +1,4 @@
+{
+  "knobs": ["Start", "End", "Attack", "Decay", "Sustain", "Release"],
+  "footswitches": ["Record", ""]
+}

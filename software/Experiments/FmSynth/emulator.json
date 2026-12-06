@@ -1,0 +1,4 @@
+{
+  "knobs": ["Level", "Mod level", "Mod ratio", "Attack", "Sustain", "Release"],
+  "footswitches": ["Bypass", ""]
+}

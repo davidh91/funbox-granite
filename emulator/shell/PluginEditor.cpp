@@ -180,9 +180,9 @@ PedalView::PedalView(FunBoxProcessor& p) : proc_(p)
         s.setDoubleClickReturnValue(true, 0.5);
         s.setPopupDisplayEnabled(true, true, this);
         addAndMakeVisible(s);
+        // The popup text comes from the parameter (KnobParameter::getText)
         knob_att_[k] = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
             proc_.params, "knob" + juce::String(k + 1), s);
-        knob_text_[k]   = s.textFromValueFunction;
         s.onValueChange = [this, k] {
             if(!labels_.knob_values[k].isEmpty())
                 repaint();
@@ -217,13 +217,7 @@ void PedalView::setLabels(const EffectLabels& labels)
     for(int t = 0; t < 3; t++)
         toggles_[t]->positions = labels_.switch_positions[t];
     for(int k = 0; k < 6; k++)
-    {
         knobs_[k].setTooltip(labels_.knobs[k]);
-        if(labels_.knob_values[k].isEmpty())
-            knobs_[k].textFromValueFunction = knob_text_[k];
-        else
-            knobs_[k].textFromValueFunction = [this, k](double) { return knobValueText(k); };
-    }
     repaint();
 }
 
@@ -530,8 +524,13 @@ void FunBoxEditor::timerCallback()
     {
         shown_effect_ = proc_.currentEffect();
         pedal_.setEffectName(shown_effect_);
-        pedal_.setLabels(proc_.labels());
         refreshEffects();
+    }
+    // New labels on each load, also a reload after a change of emulator.json
+    if(shown_labels_ != proc_.labelsVersion())
+    {
+        shown_labels_ = proc_.labelsVersion();
+        pedal_.setLabels(proc_.labels());
     }
     if(console_version_ != proc_.consoleVersion())
     {

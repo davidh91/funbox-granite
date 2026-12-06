@@ -19,6 +19,49 @@ struct EffectLabels
     juce::StringArray knob_values[6]; // optional: one name per equal zone of the knob
 };
 
+// Name and value text of a pedal control that follow the loaded effect (emulator.json),
+// so the DAW shows "Splice" and "1/32" instead of "Ctrl 2" and "0.44".
+class PedalLabel
+{
+  public:
+    // values: one name per equal zone of the control; empty = the plain value
+    void set(const juce::String& name, const juce::StringArray& values);
+
+  protected:
+    juce::String labelName(const juce::String& fallback, int max_len) const;
+    juce::String zoneText(float normalised, int max_len) const; // empty without zones
+    static juce::String clip(const juce::String& s, int max_len);
+
+  private:
+    mutable juce::SpinLock lock_;
+    juce::String           name_;
+    juce::StringArray      values_;
+};
+
+class KnobParameter : public juce::AudioParameterFloat, public PedalLabel
+{
+  public:
+    using juce::AudioParameterFloat::AudioParameterFloat;
+    juce::String getName(int max_len) const override;
+    juce::String getText(float v, int max_len) const override;
+};
+
+class SwitchParameter : public juce::AudioParameterChoice, public PedalLabel
+{
+  public:
+    using juce::AudioParameterChoice::AudioParameterChoice;
+    juce::String getName(int max_len) const override;
+    juce::String getText(float v, int max_len) const override;
+};
+
+class OnOffParameter : public juce::AudioParameterBool, public PedalLabel
+{
+  public:
+    using juce::AudioParameterBool::AudioParameterBool;
+    juce::String getName(int max_len) const override;
+    juce::String getText(float v, int max_len) const override;
+};
+
 class FunBoxProcessor : public juce::AudioProcessor,
                         private juce::Timer,
                         private juce::AsyncUpdater
@@ -58,6 +101,7 @@ class FunBoxProcessor : public juce::AudioProcessor,
     void              loadEffect(const juce::String& name);
     void              reloadEffect() { loadEffect(effect_name_); }
     EffectLabels      labels() const;
+    int               labelsVersion() const { return labels_version_.load(); }
 
     std::atomic<bool> auto_rebuild{true};
     bool              isBuilding() const { return build_thread_.isThreadRunning(); }
@@ -90,10 +134,17 @@ class FunBoxProcessor : public juce::AudioProcessor,
     void readEffectList();
     void startBuild();
     ControlState readControls() const;
+    juce::File   sourceDir(const juce::String& name) const;
+    EffectLabels readLabels(const juce::String& name) const;
+    void         applyLabels();
 
     juce::File build_dir_;
     std::map<juce::String, juce::File> effect_sources_; // name -> source folder
     juce::String effect_name_;
+
+    mutable juce::CriticalSection labels_lock_;
+    EffectLabels                  labels_;
+    std::atomic<int>              labels_version_{0};
     juce::Time   loaded_lib_time_;
     juce::Time   seen_source_time_;
     juce::String status_;

@@ -110,6 +110,10 @@ Optional: `knob_values` shows a value under a knob, for knobs that select a step
 }
 ```
 
+The DAW gets the same labels: the parameters are called by their names (for example "Splice" instead of "Ctrl 2"), and the values show the zone names and switch positions (for example "1/32" instead of "0.44"). When you load another effect, the plugin asks the DAW to read the names again. Some DAWs only show new names after you reopen the device or reload the plugin. The values update at once.
+
+After you change `emulator.json`, press **Reload** to see the new labels.
+
 ## fbrender: offline test from the command line
 
 `fbrender` runs an effect without a GUI: WAV in, WAV out. It is fast (6 seconds of Granite take less than one second) and gives the same result every time.
