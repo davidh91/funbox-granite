@@ -1,0 +1,60 @@
+name: FunBox emulator
+
+on:
+  push:
+    paths:
+      - "emulator/**"
+      - "software/**"
+      - "include/**"
+      - "libDaisy"
+      - "DaisySP"
+      - ".github/workflows/emulator.yml"
+  pull_request:
+    paths:
+      - "emulator/**"
+      - "software/**"
+      - "include/**"
+      - "libDaisy"
+      - "DaisySP"
+      - ".github/workflows/emulator.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            configure: cmake -S emulator -B build -A x64 -T ClangCL
+            build: cmake --build build --config Release --parallel
+          - os: macos-latest
+            configure: cmake -S emulator -B build -DCMAKE_BUILD_TYPE=Release
+            build: cmake --build build --parallel
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: ${{ matrix.configure }}
+
+      - name: Build
+        run: ${{ matrix.build }}
+
+      - name: Smoke test (every effect through fbrender)
+        run: bash emulator/tools/smoke_test.sh build
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: funbox-emulator-${{ matrix.os }}
+          path: |
+            build/effects/
+            build/fbrender*
+            build/FunBoxEmulator_artefacts/Release/
+          if-no-files-found: warn

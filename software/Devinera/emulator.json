@@ -1,0 +1,10 @@
+{
+  "knobs": ["Volume", "Cutoff", "Resonance", "Delay time", "Delay mix", "Reverb mix"],
+  "switches": [
+    ["Filter", "HP", "LP 24", "BP"],
+    ["Chorus", "Off", "I", "II"],
+    ["Voices", "Mono", "Poly", "Unison"]
+  ],
+  "dips": ["Long reverb", "Ping-pong", "Velocity off", "Glide"],
+  "footswitches": ["Hold", "Effects"]
+}

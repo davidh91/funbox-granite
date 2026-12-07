@@ -1,0 +1,10 @@
+{
+  "knobs": ["Predelay", "Mix", "Filter LP/HP", "Time", "Feedback", "Drift"],
+  "switches": [
+    ["Time", "Linear", "Sine", "Rand"],
+    ["Feedback", "Same", "Linear", "Rand"],
+    ["Drift", "No pre", "Off", "+Pre"]
+  ],
+  "dips": ["Stereo bins", "True stereo", "Spread", "Pre fdbk"],
+  "footswitches": ["Bypass", "Preset"]
+}

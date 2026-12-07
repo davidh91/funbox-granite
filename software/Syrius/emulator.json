@@ -1,0 +1,10 @@
+{
+  "knobs": ["Mix", "Attack", "Sustain", "Cutoff", "Resonance", "Envelope"],
+  "switches": [
+    ["Wave", "Saw", "Square", "Tri"],
+    ["Voice", "Unison", "Oct dn", "5th up"],
+    ["Filter", "LP 24", "BP", "HP"]
+  ],
+  "dips": ["Stereo", "Trails", "High sens", "Long glide"],
+  "footswitches": ["Bypass", "Hold"]
+}

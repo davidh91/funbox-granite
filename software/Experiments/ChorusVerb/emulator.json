@@ -1,0 +1,10 @@
+{
+  "knobs": ["Chorus depth", "Mix", "Reverb time", "Chorus rate", "Level", "Damping"],
+  "switches": [
+    ["Chorus", "Norm", "Rate", "Delay"],
+    ["Routing", "C>R", "Par", "R>C"],
+    ["Reverb", "Norm", "Oct up", "Oct dn"]
+  ],
+  "dips": ["Mono/MISO", "", "", ""],
+  "footswitches": ["Bypass", ""]
+}

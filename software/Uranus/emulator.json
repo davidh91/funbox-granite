@@ -1,0 +1,10 @@
+{
+  "knobs": ["Size", "Mix", "Pitch", "Feedback", "Width", "Speed"],
+  "switches": [
+    ["Grain", "Oct up", "Oct dn", "Both"],
+    ["Envelope", "Cosine", "Slow", "Fast"],
+    ["Synth", "Off", "Gran", "FM"]
+  ],
+  "dips": ["", "", "", ""],
+  "footswitches": ["Bypass/Alt", "Hold"]
+}

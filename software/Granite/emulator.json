@@ -1,0 +1,10 @@
+{
+  "knobs": ["Mix", "Time", "Size", "Density", "Pitch", "Feedback"],
+  "switches": [
+    ["Pitch mode", "Free", "Semi", "Oct"],
+    ["Direction", "Fwd", "Rand", "Rev"],
+    ["Spray", "Off", "Small", "Large"]
+  ],
+  "dips": ["Stereo spread", "Trails", "Notch", "Dark"],
+  "footswitches": ["Bypass", "Freeze"]
+}

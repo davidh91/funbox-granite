@@ -1,0 +1,14 @@
+{
+  "knobs": ["Mix", "Splice", "Delay", "Recycle", "Envelope", "Drive/Plate"],
+  "knob_values": {
+    "2": ["1/32", "1/16", "1/8", "1/4", "1/4.", "1/2", "1 bar"],
+    "3": ["1/32", "1/16", "1/16.", "1/8", "1/8.", "1/4", "1/2"]
+  },
+  "switches": [
+    ["Octave", "-12", "Off", "+12"],
+    ["Pattern", "Folded", "Big Beat", "Break"],
+    ["Rate", "1/8", "1/16", "1/32"]
+  ],
+  "dips": ["Mids filters", "Reverse", "Trails", "Hum notch"],
+  "footswitches": ["Bypass", "Tap tempo"]
+}

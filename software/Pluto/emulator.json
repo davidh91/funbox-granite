@@ -1,0 +1,10 @@
+{
+  "knobs": ["Level A", "Mod A", "Level B", "Speed A", "Mod B", "Speed B"],
+  "switches": [
+    ["Speed", "Smooth", "Step", "-"],
+    ["Effect", "Stabil", "Filter", "Reverb"],
+    ["Record", "Normal", "1-time", "Fripp"]
+  ],
+  "dips": ["Stereo", "", "Exp set", ""],
+  "footswitches": ["Loop A", "Loop B"]
+}

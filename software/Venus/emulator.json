@@ -1,0 +1,10 @@
+{
+  "knobs": ["Decay", "Mix", "Damp", "Shimmer", "Shim tone", "Detune"],
+  "switches": [
+    ["Shimmer", "Oct dn", "Oct up", "Both"],
+    ["LoFi", "9.6k", "Off", "6.4k"],
+    ["Drift", "Slow", "Off", "Fast"]
+  ],
+  "dips": ["", "", "", ""],
+  "footswitches": ["Bypass", "Freeze"]
+}

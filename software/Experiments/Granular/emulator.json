@@ -1,0 +1,4 @@
+{
+  "knobs": ["Size", "Speed", "Pitch", "Mix", "Level", "Sample size"],
+  "footswitches": ["Bypass", "Record"]
+}

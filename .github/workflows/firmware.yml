@@ -1,0 +1,60 @@
+name: FunBox firmware
+
+# Builds the Daisy Seed firmware (.bin) for the effects in EFFECTS.
+# Download the "funbox-firmware" artifact from the run and flash the .bin
+# with the Electrosmith Web Programmer.
+
+on:
+  push:
+    paths:
+      - "software/**"
+      - "include/**"
+      - "mod/**"
+      - "libDaisy"
+      - "DaisySP"
+      - ".github/workflows/firmware.yml"
+  workflow_dispatch:
+
+env:
+  EFFECTS: Bluestone
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Arm GCC (same version as the Daisy Toolchain)
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: "10-2020-q4"
+
+      - name: Build libDaisy with the FunBox controls, and DaisySP
+        run: |
+          cp mod/daisy_petal.cpp mod/daisy_petal.h libDaisy/src/
+          make -C libDaisy -j"$(nproc)"
+          make -C DaisySP -j"$(nproc)"
+
+      - name: Build firmware
+        run: |
+          mkdir -p firmware
+          for fx in $EFFECTS; do
+            target=$(sed -n 's/^TARGET *= *//p' "software/$fx/Makefile")
+            make -C "software/$fx" -j"$(nproc)"
+            arm-none-eabi-size "software/$fx/build/$target.elf"
+            cp "software/$fx/build/$target.bin" "firmware/$target.bin"
+            # Variant that prints the CPU load over USB serial every second
+            make -C "software/$fx" clean
+            make -C "software/$fx" -j"$(nproc)" LOAD_DEBUG=1
+            cp "software/$fx/build/$target.bin" "firmware/${target}_load_debug.bin"
+          done
+          ls -l firmware
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: funbox-firmware
+          path: firmware/
+          if-no-files-found: error

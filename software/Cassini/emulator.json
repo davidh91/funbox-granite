@@ -1,0 +1,10 @@
+{
+  "knobs": ["Start", "End", "Level", "Loop speed", "Filter LP/HP", "Reverb"],
+  "switches": [
+    ["Speed", "Smooth", "Step", "Rand"],
+    ["Playback", "1-shot", "Loop", "Loop 2"],
+    ["Sample", "1", "2", "3"]
+  ],
+  "dips": ["", "", "", ""],
+  "footswitches": ["Looper", "Record"]
+}
